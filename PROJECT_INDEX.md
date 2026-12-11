@@ -6,9 +6,9 @@
 
 | 專案／Repo | 初步定位 | 預計盤點內容 | 狀態 |
 |---|---|---|---|
-| `stock_view` | 股票資料檢視／資料服務相關 | Supabase `stock_daily`、`stock_validation` 的欄位、筆數、日期涵蓋、更新狀態 | 待盤點 |
-| `tw-daytrade` | 台股當沖研究／工具相關 | 資料來源、訊號邏輯、歷史資料、成本計算與驗證方式 | 待盤點 |
-| `stock-point` | 股票評分／點數或選股研究相關 | 評分欄位、計算邏輯、資料依賴及歷史結果 | 待盤點 |
+| `stock_view` | Vue 前端看盤工具，唯讀取用 Supabase 與 TWSE proxy，不負責寫入資料 | 欄位已由程式推得；筆數、日期、品質待執行 SQL 手冊 | 程式已盤點，資料待驗證 |
+| `tw-daytrade` | 全市場盤後篩選與基準回測，使用 Netlify Blobs，不使用 Supabase | 成本模型可重用；行情歷史僅 15 日，法人 260 日 | 已盤點 |
+| `stock-point` | 120 檔固定股票池的動能評分與排程掃描，使用 Netlify Blobs 與 FinMind | Private repo；本機與 origin/main 一致（7493a0b） | 已盤點（程式碼層級） |
 | `taiwan-stock-quant-research` | 量化研究總入口 | 文件、資產索引、共用規格與研究紀錄 | 建置中 |
 
 ## 盤點紀錄格式

@@ -19,6 +19,7 @@
 | [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) | 外部資料來源與使用規範 |
 | [docs/REUSE_STRATEGY.md](docs/REUSE_STRATEGY.md) | 資料與程式碼重用策略 |
 | [docs/FUTURE_ROADMAP.md](docs/FUTURE_ROADMAP.md) | 後續研究及開發路線圖 |
+| [Supabase 資料盤點操作手冊](Supabase_資料盤點操作手冊.md) | 唯讀 SQL 盤點步驟 |
 
 ## 目前階段
 

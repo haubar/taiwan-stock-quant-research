@@ -3,9 +3,9 @@
 ## Phase 0 — 規劃與盤點（現在）
 
 - [x] 建立專案文件初稿
-- [ ] 確認相關 Repo 清單與用途
+- [x] 確認相關 Repo 清單與用途
 - [ ] 唯讀盤點 `stock_view` 的 `stock_daily`、`stock_validation`
-- [ ] 盤點 `tw-daytrade`、`stock-point`
+- [x] 盤點 `tw-daytrade`、`stock-point`（程式與文件層級，2026-12-11）
 - [ ] 彙整資料涵蓋期間、欄位與品質
 - [ ] 提出是否需要補資料的建議
 
