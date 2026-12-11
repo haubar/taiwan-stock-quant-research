@@ -80,6 +80,21 @@ H3 那一段的 `where` 只作用在自己的 `select`，是在「大漲且爆�
 ## 執行順序
 
 1. 回補完成。
-2. 先檢查籌碼欄位非 NULL 比例（預期約 91～94%，與 12-09、12-10 兩天相近）；明顯偏低就先查原因，不跑評估。
+2. 先檢查籌碼欄位非 NULL 比例，母體與評估相同（一般股票、成交量 ≥ 100 萬股、有收盤價）。**任何月份的法人欄位（`foreign_net`、`trust_net`、`dealer_net`）或 `margin_balance` 低於 95%，就先查原因並補齊，不跑評估。** `daytrade_volume` 預期為 0%（不做當沖），不列入門檻。查詢（唯讀，以 MCP 或 SQL Editor 執行；全表掃描可能逾時，可分段縮小日期）：
+
+```sql
+select to_char(d.trade_date,'YYYY-MM') as month,
+  count(distinct d.trade_date) as days,
+  count(*) as rows_n,
+  round(100.0*count(d.foreign_net)/count(*),1) as foreign_pct,
+  round(100.0*count(d.trust_net)/count(*),1) as trust_pct,
+  round(100.0*count(d.dealer_net)/count(*),1) as dealer_pct,
+  round(100.0*count(d.margin_balance)/count(*),1) as margin_pct,
+  round(100.0*count(d.daytrade_volume)/count(*),1) as daytrade_pct
+from quant.daily_market d
+join quant.stocks s on s.stock_pk=d.stock_pk and s.kind='stock'
+where d.trade_date >= '2024-07-09' and d.volume >= 1000000 and d.close_x100 is not null
+group by 1 order by 1;
+```
 3. 樣本內、樣本外各跑一次查詢，依上面標準判定。
 4. 結果記入 `docs/PROGRESS.md`，不論通過與否。
