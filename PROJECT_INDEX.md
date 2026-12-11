@@ -11,6 +11,43 @@
 | `stock-point` | 120 檔固定股票池的動能評分與排程掃描，使用 Netlify Blobs 與 FinMind | Private repo；本機與 origin/main 一致（7493a0b） | 已盤點（程式碼層級） |
 | `taiwan-stock-quant-research` | 量化研究總入口 | 文件、資產索引、共用規格與研究紀錄 | 建置中 |
 
+### 輔助介面與外部服務（來自外部整理，尚未由我讀碼驗證）
+
+| 專案／服務 | 定位 | 備註 | 狀態 |
+|---|---|---|---|
+| `netlify_bot`（`haubar/netlify_bot`） | LINE 股票查詢：代碼查詢、TWSE MIS 即時行情、Airtable、GAS 介接 | 可作為未來通知／查詢入口，不是歷史資料或模型來源 | 待驗證 |
+| `linebot`（`haubar/linebot`） | LINE 多功能機器人，含 `stock{股號}`、三大法人查詢 | 與 `netlify_bot` 功能有重疊，之後擇一作為主要通知入口 | 待驗證 |
+| Google Apps Script Web App | 股票名稱與代碼查詢 API | 是否仍在使用、原始碼位置未確認，暫列外部服務 | 待確認 |
+
+## 已驗證事實（以此為準，與外部整理衝突時以此為準）
+
+外部整理的功能清單是依 README 與名稱整理，沒有經過資料實測。下列為 2026-12-11 的實測結論：
+
+| 外部整理的說法 | 實測結果 |
+|---|---|
+| `stock_view` 的歷史預測驗證可重用 | **不可當訊號**：`*_result` 是同日漲跌對照，`kd_result` 無 ⭕。見 `docs/DATA_ASSETS.md` |
+| `stock_daily` 是可重用的歷史行情 | 只有 2026-05-04 起約 7 個月，未還原價，6 個錯誤日、7 個陳舊日 |
+| `tw-daytrade` 有歷史成交量累積、法人因子 | 行情累積僅約 15 個交易日；法人每日掃描長期為空（掃描早於 T86 發布），已於 2026-12-11 改排程，尚待驗證 |
+| 券商分點「尚未完整整合」 | 三個 repo、Supabase、Blobs 全部**沒有**分點資料。官方免費管道也取不到，見 `docs/PRD.md` |
+| `stock-point` 可提供特徵與歷史 | 特徵（波動率、布林寬度、ROC10、MA 距離）可參考；股票池寫死 120 檔，自動掃描歷史僅 5 天 |
+| `tw-daytrade` 與 `stock-point` 的交易日曆可擇一重用 | 兩者皆用 TWSE `holidaySchedule`，屬實 |
+
+## 隔日沖新系統的重用規劃
+
+新系統為獨立 Repo、獨立部署、獨立資料表（需求見 `docs/PRD.md`）。
+
+| 需要 | 來源 | 判斷 |
+|---|---|---|
+| 成本模型、回測計算 | `tw-daytrade/lib/backtest.mjs` | 可重用 |
+| 交易日曆 | `tw-daytrade` 或 `stock-point` | 可重用，擇一 |
+| 量比、爆量、漲跌幅 | `tw-daytrade` 因子 | 可參考，歷史需重算 |
+| 動能、波動、布林寬度 | `stock-point` | 可參考，不重寫 |
+| 日線歷史 | 無足夠來源 | 需補，見 `docs/DATA_GAP_RECOMMENDATION.md` |
+| 券商分點歷史 | 無來源 | **最大缺口** |
+| 通知 | `netlify_bot` 或 `linebot` | 之後再決定 |
+
+重用原則：不把三大法人當分點、不把相對分數當機率、不把候選股票池當全市場、不假設既有資料表一定完整。
+
 ## 盤點紀錄格式
 
 每個專案至少記錄：

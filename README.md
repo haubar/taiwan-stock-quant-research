@@ -13,6 +13,7 @@
 
 | 文件 | 用途 |
 |---|---|
+| [docs/PRD.md](docs/PRD.md) | **原始需求**與資料可行性驗證 |
 | [PROJECT_PLAN.md](PROJECT_PLAN.md) | 專案目的、範圍、原則與執行階段 |
 | [PROJECT_INDEX.md](PROJECT_INDEX.md) | 相關 Repo／子專案總索引 |
 | [docs/DATA_ASSETS.md](docs/DATA_ASSETS.md) | 既有資料資產盤點 |
@@ -20,6 +21,8 @@
 | [docs/REUSE_STRATEGY.md](docs/REUSE_STRATEGY.md) | 資料與程式碼重用策略 |
 | [docs/FUTURE_ROADMAP.md](docs/FUTURE_ROADMAP.md) | 後續研究及開發路線圖 |
 | [Supabase 資料盤點操作手冊](Supabase_資料盤點操作手冊.md) | 唯讀 SQL 盤點步驟 |
+| [docs/DATA_GAP_RECOMMENDATION.md](docs/DATA_GAP_RECOMMENDATION.md) | 是否需要補資料的建議 |
+| [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) | 已知問題紀錄（只記錄，不一定修） |
 
 ## 目前階段
 
