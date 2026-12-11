@@ -10,6 +10,7 @@
 | `tw-daytrade` | 全市場盤後篩選與基準回測，使用 Netlify Blobs，不使用 Supabase | 成本模型可重用；行情歷史僅 15 日，法人 260 日 | 已盤點 |
 | `stock-point` | 120 檔固定股票池的動能評分與排程掃描，使用 Netlify Blobs 與 FinMind | Private repo；本機與 origin/main 一致（7493a0b） | 已盤點（程式碼層級） |
 | `taiwan-stock-quant-research` | 量化研究總入口 | 文件、資產索引、共用規格與研究紀錄 | 建置中 |
+| `quant-overnight`（`haubar/quant-overnight`） | 隔日沖偵測系統的資料收集與（日後）模型。獨立 Supabase 專案與 Netlify 站台 | 官方上市與上櫃日線 3 年回補與每日排程已完成；分點資料無免費來源 | 開發中 |
 
 ### 輔助介面與外部服務（來自外部整理，尚未由我讀碼驗證）
 

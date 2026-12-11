@@ -47,7 +47,7 @@ Python（收集、特徵、模型）、PostgreSQL、Node.js API、Vue 3、EChart
 | 上市當沖、融資融券、上櫃當沖、融資融券 | 官方端點存在，可免費取得 |
 | 上市歷史日線（`MI_INDEX?date=&type=ALLBUT0999`） | **可行**：測 2021-12-10（1,148 檔）、2026-05-15（1,359 檔）皆成功，免 token，每日一次請求取全市場，含 OHLC、成交股數、成交金額、本益比。實測 2330 於 2026-05-15 收 2,265，現有 `stock_daily` 記 203.5，證實該日資料錯誤 |
 | 上櫃歷史日線（`www.tpex.org.tw/www/zh-tw/afterTrading/otc?date=&type=EW`） | **可行**：測 2016-12-09（726 檔）、2021-12-10（898 檔）、2026-12-10（1,023 檔）皆成功，免 token。注意：OpenAPI 的 `tpex_mainboard_daily_close_quotes` 與舊版 `stk_quote_result.php` 會**忽略日期參數**，只回最新一天，不能用來回補 |
-| FinMind 分點資料集 | 整日批次下載限 `sponsorpro`（[更新紀錄](https://finmind.github.io/en/WhatIsNew/)）；免費帳號能否取得、歷史起點，**未驗證** |
+| FinMind 分點資料集 `TaiwanStockTradingDailyReport` | **免費方案不可用**（2026-12-11 實測：HTTP 400，「Your level is register，請升級」）。付費等級與價格未查，歷史起點因無法存取而**未知** |
 
 結論：**日線歷史可用官方免費管道補齊；免費官方管道無法取得可用於建模的完整分點歷史。** 分點模型（模型 B、C 的核心）目前沒有資料來源。模型 A 的量價與籌碼代理部分可以先做。
 
@@ -55,4 +55,32 @@ Python（收集、特徵、模型）、PostgreSQL、Node.js API、Vue 3、EChart
 
 ### 日線回補規模估算（官方管道）
 
-上市與上櫃各約 1 次請求／交易日。5 年約 1,250 個交易日、2,500 次請求；以每次間隔 3 秒計，約 2 小時。尚未驗證：當沖（`TWTB4U`）、融資融券（`MI_MARGN`）的歷史日期參數，以及除權息資料端點。價格為未還原價，需另外處理公司行動。
+上市與上櫃各約 1 次請求／交易日。5 年約 1,250 個交易日、2,500 次請求；以每次間隔 3 秒計，約 2 小時。### 其他官方資料實測（2026-12-11，測試日期 2021-12-10 與 2026-12-10，回傳日期皆與請求一致）
+
+| 資料 | 端點 | 結果 |
+|---|---|---|
+| 上市當沖 | `www.twse.com.tw/rwd/zh/dayTrading/TWTB4U?date=` | **可行**，有當日市場統計與個股明細（2021 年 1,007 筆、2026 年 1,253 筆） |
+| 上市融資融券 | `www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?date=&selectType=STOCK` | **可行**（2021 年 957 筆、2026 年 1,069 筆） |
+| 上櫃融資融券 | `www.tpex.org.tw/www/zh-tw/margin/balance?date=` | **可行**（2021 年 762 筆） |
+| 上市除權除息 | `www.twse.com.tw/rwd/zh/exRight/TWT49U?startDate=&endDate=` | **可行**，含除權息前收盤價、參考價、權值＋息值、漲跌停價。2021 年 12 月只回 14 筆，是否完整未對照 |
+| 上櫃當沖 | 新站端點名稱猜測失敗（302） | **未驗證**。OpenAPI 有 `tpex_intraday_trading_statistics`，但 OpenAPI 端點通常忽略日期，歷史不可用 |
+| 上櫃除權除息 | OpenAPI 有 `tpex_exright_daily` | **未驗證**歷史日期是否有效，OpenAPI 端點可能只回最新 |
+
+價格為未還原價。上市除權息可用 TWT49U 計算還原因子；上櫃除權息歷史來源仍待找。
+
+
+### FinMind 免費方案實測（2026-12-11）
+
+帳號等級 Free，額度每小時 600 次、無每日上限（這解決了 `tw-daytrade` 寫 300／600 每小時、`stock-point` 寫每日 600 的矛盾；Bearer header 驗證）。資料端點主機為 `api.finmindtrade.com/api/v4/data`，額度查詢為 `api.web.finmindtrade.com/v2/user_info`。
+
+| 資料集 | 免費可用 | 備註 |
+|---|---|---|
+| `TaiwanStockTradingDailyReport`（分點日報） | **否** | 專案最大缺口 |
+| `TaiwanStockPriceAdj`（還原價） | **否** | 需自行用除權息資料計算 |
+| `TaiwanStockPrice`（原始日線） | 是 | 欄位：date、stock_id、成交量、成交金額、開高低收、spread、成交筆數；可作官方日線的交叉驗證 |
+| `TaiwanStockDelisting`（下市名單） | 是 | 2021 年起 106 筆，可用來標記存活者偏誤 |
+| `TaiwanStockDividendResult`（除權息結果） | 是 | 含除權息前收盤價、參考價、現金與股票股利，2330 自 2021 年 24 筆。可補上櫃除權息缺口，覆蓋範圍待驗證 |
+
+### 結論
+
+免費路徑無法取得分點。專案可立即進行的是不含分點的量價與籌碼代理模型；分點模型需要付費方案或其他來源，現階段**沒有資料可建模**。

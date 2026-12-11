@@ -25,3 +25,9 @@
 | 12 | `tw-daytrade` `trading-calendar` store | 0 筆資料，日曆快取未使用或另有寫入位置 | 未查 |
 | 13 | `stock_daily` / `stock_validation` | 寫入端程式與排程平台未知，資料庫內無 trigger、function、pg_cron | 未查；兩表沒有 `updated_at`，無法排除事後改寫 |
 | 14 | `stock_validation` | 判定列比例隨時間下降（05 月每日約 570/1,085，12 月約 274/1,098） | 成因未知 |
+| 15 | `tw-daytrade`、`stock-point` 文件 | FinMind 額度寫法互相矛盾（300／600 每小時 vs 每日 600） | 實測 Free 為每小時 600 次、無每日上限。文件未修 |
+| 16 | `quant-overnight` 資料 | 每天約 5 檔「有成交量但無收盤價」（例如 1418 東華僅成交 7 股、3 筆），價格維持 NULL，不填補 | 完整性檢查要標記這類列，建模時排除 |
+| 17 | `quant-overnight` `stocks` | 有 6 檔 TWSE 被分類為 `warrant`，尚未逐檔確認 | 不影響一般股票母體，待查 |
+| 18 | `quant-overnight` 回補 | 只存 `kind=stock`（約 1,985 檔），ETF、特別股、ETN 不在 `daily_market`，需要時重跑任務補入 | 為節省 Supabase 免費版 500 MB 容量的取捨 |
+| 19 | Supabase 免費版容量 | 實測 `daily_market` 約 135 B/列（籌碼欄位尚未填入），預估 3 年填滿約 285 MB | 填入籌碼欄位後要重新量測 |
+
